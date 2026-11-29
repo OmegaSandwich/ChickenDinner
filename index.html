@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>天生賭徒｜極簡戰情</title>
+<style>
+  :root {
+    --bg: #0b0f17; --card: #141b26; --card2: #1b2433; --border: #263244;
+    --text: #f1f5f9; --muted: #94a3b8; --green: #22c55e; --red: #ef4444;
+    --amber: #f59e0b; --blue: #3b82f6; --purple: #a855f7;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding-bottom: 84px;
+  }
+  /* Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 20; background: rgba(11,15,23,0.92);
+    backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 14px;
+  }
+  .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .brand { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; }
+  .top-actions { display: flex; gap: 8px; align-items: center; }
+  .icon-btn {
+    background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+  }
+  .budget-wrap { font-size: 12px; color: var(--muted); }
+  .budget-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .bar-bg { height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--green); transition: width 0.3s; }
+  .bar-fill.warn { background: var(--amber); }
+  .bar-fill.danger { background: var(--red); }
+  .sync-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 14px; font-size: 11px; color: var(--muted);
+  }
+  .filter-pills { display: flex; gap: 6px; padding: 0 14px 10px; }
+  .pill {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .pill.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  /* Cards */
+  .container { padding: 0 12px; max-width: 640px; margin: 0 auto; }
+  .section-title {
+    font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 2px 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px; margin-bottom: 10px;
+  }
+  .card.hot { border-color: rgba(34,197,94,0.45); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .badge { padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 10px; }
+  .badge.nba { background: rgba(59,130,246,0.2); color: #60a5fa; }
+  .badge.nfl { background: rgba(168,85,247,0.2); color: #c084fc; }
+  .badge.live { background: rgba(239,68,68,0.2); color: #f87171; }
+  .matchup { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .teams { font-size: 16px; font-weight: 800; }
+  .score { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--amber); }
+  .inj { font-size: 11px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+  .grid-info {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+  }
+  .info-box {
+    background: var(--card2); border-radius: 10px; padding: 8px 10px;
+    border: 1px solid transparent;
+  }
+  .info-box.editable { border-color: rgba(59,130,246,0.45); cursor: pointer; }
+  .info-label { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+  .info-val { font-size: 14px; font-weight: 700; }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pick-tag { font-size: 14px; font-weight: 800; color: var(--green); }
+  .pick-sub { font-size: 11px; color: var(--muted); }
+  .bet-btn {
+    background: var(--green); color: #052e16; border: none; border-radius: 10px;
+    padding: 9px 14px; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .bet-btn.locked { background: var(--card2); color: var(--green); border: 1px solid var(--green); }
+  .bet-btn.skip { background: var(--card2); color: var(--muted); }
+  details summary {
+    list-style: none; cursor: pointer; text-align: center; padding: 10px;
+    background: var(--card); border: 1px dashed var(--border); border-radius: 12px;
+    font-size: 12px; color: var(--muted); margin-top: 8px;
+  }
+  /* Ledger Tab */
+  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 14px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center; }
+  .kpi-val { font-size: 18px; font-weight: 800; margin-top: 4px; }
+  .kpi-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .settle-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .s-btn {
+    flex: 1; min-width: 54px; padding: 6px 4px; font-size: 11px; font-weight: 700;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--card2); color: var(--text); cursor: pointer;
+  }
+  .s-btn.win { border-color: var(--green); color: var(--green); }
+  .s-btn.lose { border-color: var(--red); color: var(--red); }
+  /* Bottom Nav */
+  .bnav {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+    background: rgba(20,27,38,0.96); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border); display: flex; z-index: 30;
+  }
+  .bnav button {
+    flex: 1; background: none; border: none; color: var(--muted);
+    font-size: 12px; font-weight: 700; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px; cursor: pointer;
+  }
+  .bnav button.active { color: var(--blue); }
+  .bnav .ico { font-size: 18px; }
+  /* Modal */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    z-index: 50; align-items: flex-end; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--card); width: 100%; max-width: 520px; border-radius: 20px 20px 0 0;
+    padding: 18px; border-top: 1px solid var(--border);
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 16px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select {
+    width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 15px;
+  }
+  .modal-btns { display: flex; gap: 8px; margin-top: 14px; }
+  .modal-btns button {
+    flex: 1; padding: 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-ghost { background: var(--card2); color: var(--muted); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="top-row">
+    <div class="brand">🎯 天生賭徒｜極簡戰情</div>
+    <div class="top-actions">
+      <button class="icon-btn" onclick="loadData(true)">🔄 重整</button>
+      <button class="icon-btn" onclick="openSettings()">⚙️</button>
+    </div>
+  </div>
+  <div class="budget-wrap">
+    <div class="budget-head">
+      <span>今日已鎖定：<b id="todayStake" style="color:var(--text)">NT$0</b></span>
+      <span>日額度 NT$50,000</span>
+    </div>
+    <div class="bar-bg"><div id="budgetBar" class="bar-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- PAGE 1: BOARD -->
+<div id="page-board">
+  <div class="sync-bar">
+    <span id="syncText">載入中...</span>
+    <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+      <input type="checkbox" id="autoRefresh" checked onchange="toggleAuto()"> 自動更新(60s)
+    </label>
+  </div>
+  <div class="filter-pills">
+    <button class="pill active" onclick="setLeague('ALL', this)">全部</button>
+    <button class="pill" onclick="setLeague('NBA', this)">🏀 NBA</button>
+    <button class="pill" onclick="setLeague('NFL', this)">🏈 NFL</button>
+  </div>
+  <div class="container">
+    <div class="section-title">
+      <span>🔥 建議出手場次（點盤口可直接改台盤）</span>
+      <span id="hotCount">0 場</span>
+    </div>
+    <div id="hotList"></div>
+
+    <details id="skipDetails">
+      <summary id="skipSummary">略過場次（0★ 無優勢）點擊展開</summary>
+      <div id="skipList" style="margin-top:8px;"></div>
+    </details>
+  </div>
+</div>
+
+<!-- PAGE 2: LEDGER -->
+<div id="page-ledger" class="hidden">
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="info-label">總勝率</div>
+        <div class="kpi-val" id="kpiWinRate">0.0%</div>
+        <div class="kpi-sub">打平線 51.28%</div>
+      </div>
+      <div class="kpi">
+        <div class="info-label">累計淨損益</div>
+        <div class="kpi-val" id="kpiProfit">$0</div>
+        <div class="kpi-sub" id="kpiRecord">0勝 0敗</div>
+      </div>
+      <div class="kpi">
+        <div class="info-label">投資報酬 ROI</div>
+        <div class="kpi-val" id="kpiRoi">0.0%</div>
+        <div class="kpi-sub">1:0.95 水位</div>
+      </div>
+    </div>
+    <div class="section-title">
+      <span>📝 我的注單帳本</span>
+      <button class="icon-btn" onclick="clearSettled()">清除已結算</button>
+    </div>
+    <div id="ledgerList"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <button id="nav-board" class="active" onclick="switchTab('board')">
+    <span class="ico">📅</span><span>今日看板</span>
+  </button>
+  <button id="nav-ledger" onclick="switchTab('ledger')">
+    <span class="ico">📊</span><span>戰績帳本</span>
+  </button>
+</div>
+
+<!-- EDIT LINE MODAL -->
+<div id="editModal" class="modal-bg" onclick="if(event.target===this)closeEdit()">
+  <div class="modal">
+    <h3 id="editTitle">修改盤口</h3>
+    <div class="field">
+      <label>讓分方</label>
+      <select id="editFav">
+        <option value="home">主隊讓分</option>
+        <option value="away">客隊讓分</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>輸入台盤或數字（例：9平、4+25、4-50、5.5）</label>
+      <input id="editLineInput" type="text" placeholder="例如 9平 或 4+25">
+    </div>
+    <div class="field">
+      <label>賠率水位（NBA 預設 0.95，NFL 可改 0.845 等）</label>
+      <input id="editWaterInput" type="number" step="0.005" value="0.95">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-ghost" onclick="closeEdit()">取消</button>
+      <button class="btn-primary" onclick="saveEdit()">套用重算</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settingsModal" class="modal-bg" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h3>⚙️ 偏好設定與備份</h3>
+    <div class="field">
+      <label style="display:flex;align-items:center;gap:8px;color:var(--text);font-size:14px;">
+        <input type="checkbox" id="skipHalfStar" style="width:auto;" onchange="savePrefs()">
+        跳過 0.5★ 場次（強制最低 $1,000 起跳）
+      </label>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-ghost" onclick="exportBackup()">匯出帳本備份</button>
+      <button class="btn-primary" onclick="closeSettings()">完成</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const NFL_VAL = {1:3,2:3,3:8,4:3,5:3,6:5,7:6,8:3,9:2,10:4,11:2,12:2,13:2,14:5,15:2,16:3,17:3,18:3};
+let games = [];
+let leagueFilter = 'ALL';
+let editingId = null;
+let timer = null;
+
+let overrides = JSON.parse(localStorage.getItem('btb_overrides') || '{}');
+let bets = JSON.parse(localStorage.getItem('btb_bets') || '[]');
+let prefs = JSON.parse(localStorage.getItem('btb_prefs') || '{"skipHalfStar":false}');
+
+function parseTaiwanSpread(raw) {
+  const s = String(raw).trim().replace(/\s+/g, '');
+  if (!s) return null;
+  // Match e.g. 4+25, 4-50, 9平, 5.5
+  let m = s.match(/^(\d+(?:\.\d+)?)\+(\d+)$/);
+  if (m) return parseFloat(m[1]) - (parseFloat(m[2]) / 200);
+  m = s.match(/^(\d+(?:\.\d+)?)-(\d+)$/);
+  if (m) return parseFloat(m[1]) + (parseFloat(m[2]) / 200);
+  m = s.match(/^(\d+(?:\.\d+)?)平$/);
+  if (m) return parseFloat(m[1]);
+  const num = parseFloat(s);
+  return isNaN(num) ? null : Math.abs(num);
+}
+
+function calcEdge(league, modelHome, marketHome, water) {
+  // 低水位微調：0.95 等同美式 -105 (微利)，低於 0.88 懲罰等效分差
+  let adjMarket = marketHome;
+  if (league === 'NFL' && water && water < 0.88) {
+    adjMarket += (marketHome < 0 ? -0.25 : 0.25);
+  }
+  if (league === 'NBA') {
+    let edge = Math.abs(modelHome - adjMarket) * 2.7;
+    if ((modelHome < 0 && adjMarket > 0) || (modelHome > 0 && adjMarket < 0)) edge = Math.max(0, edge - 2.7);
+    return Math.round(edge * 10) / 10;
+  } else {
+    if (Math.abs(modelHome - adjMarket) < 0.05) return 0;
+    const lo = Math.min(modelHome, adjMarket), hi = Math.max(modelHome, adjMarket);
+    let total = 0;
+    for (let k = Math.ceil(lo); k <= Math.floor(hi); k++) {
+      if (k === 0) continue;
+      const v = NFL_VAL[Math.abs(k)] || 2;
+      total += (Math.abs(k - lo) < 1e-6 || Math.abs(k - hi) < 1e-6) ? v * 0.5 : v;
+    }
+    if (lo < 0 && hi > 0) total = Math.max(0, total - 3);
+    return Math.round(total * 10) / 10;
+  }
+}
+
+function edgeToStar(edge) {
+  if (edge >= 15) return [3.0, 3000];
+  if (edge >= 13) return [2.5, 2500];
+  if (edge >= 11) return [2.0, 2000];
+  if (edge >= 9) return [1.5, 1500];
+  if (edge >= 7) return [1.0, 1000];
+  if (edge >= 5.5 && !prefs.skipHalfStar) return [0.5, 500];
+  return [0, 0];
+}
+
+function applyOverrides(g) {
+  const ov = overrides[g.id];
+  const item = {...g};
+  if (ov) {
+    item.marketHomeSpread = ov.marketHomeSpread;
+    item.marketText = ov.marketText;
+    item.water = ov.water;
+  }
+  item.edge = calcEdge(item.league, item.modelHomeSpread, item.marketHomeSpread, item.water);
+  const [st, stk] = edgeToStar(item.edge);
+  item.stars = st;
+  item.stake = stk;
+  if (st > 0) {
+    if (item.modelHomeSpread < item.marketHomeSpread) {
+      const sp = item.marketHomeSpread;
+      item.pick = `${item.homeName} ${sp > 0 ? '+' : ''}${sp}`;
+    } else {
+      const sp = -item.marketHomeSpread;
+      item.pick = `${item.awayName} ${sp > 0 ? '+' : ''}${sp}`;
+    }
+  } else {
+    item.pick = '放棄';
+  }
+  return item;
+}
+
+async function loadData(manual = false) {
+  const el = document.getElementById('syncText');
+  if (manual) el.textContent = '正在讀取雲端最新戰情...';
+  try {
+    const res = await fetch(`./latest.json?t=${Date.now()}`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    games = (data.games || []);
+    el.textContent = `更新：${data.updated_at}（${data.source || '雲端'}）`;
+    renderBoard();
+  } catch (e) {
+    el.textContent = '離線或尚未生成 latest.json';
+  }
+}
+
+function renderBoard() {
+  const hotEl = document.getElementById('hotList');
+  const skipEl = document.getElementById('skipList');
+  const processed = games
+    .filter(g => leagueFilter === 'ALL' || g.league === leagueFilter)
+    .map(applyOverrides)
+    .sort((a, b) => b.stars - a.stars || b.edge - a.edge);
+
+  const hot = processed.filter(g => g.stars > 0);
+  const skip = processed.filter(g => g.stars === 0);
+
+  document.getElementById('hotCount').textContent = `${hot.length} 場`;
+  document.getElementById('skipSummary').textContent = `略過場次（${skip.length} 場 0★ 無優勢）點擊展開`;
+
+  hotEl.innerHTML = hot.length ? hot.map(renderCard).join('') :
+    `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">目前無達標場次，可點擊下方略過場次微調台盤。</div>`;
+  skipEl.innerHTML = skip.map(renderCard).join('');
+  updateBudgetBar();
+}
+
+function renderCard(g) {
+  const locked = bets.some(b => b.gameId === g.id && b.status === 'pending');
+  const isLive = g.state === 'in';
+  const scoreHtml = g.state === 'pre'
+    ? `<span style="font-size:12px;color:var(--muted)">${g.time}</span>`
+    : `<span class="score">${g.awayScore} - ${g.homeScore}</span>`;
+  const modelText = g.modelHomeSpread < 0
+    ? `${g.homeName} ${g.modelHomeSpread}`
+    : `${g.awayName} -${g.modelHomeSpread}`;
+
+  return `
+  <div class="card ${g.stars >= 1.5 ? 'hot' : ''}">
+    <div class="card-top">
+      <div>
+        <span class="badge ${g.league.toLowerCase()}">${g.league}</span>
+        ${isLive ? `<span class="badge live">LIVE ${g.status}</span>` : `<span style="margin-left:4px">${g.status}</span>`}
+      </div>
+      <span>水位 ${g.water}</span>
+    </div>
+    <div class="matchup">
+      <div class="teams">${g.awayName} @ ${g.homeName}[主]</div>
+      ${scoreHtml}
+    </div>
+    <div class="inj">🩺 ${g.injSummary}</div>
+    <div class="grid-info">
+      <div class="info-box editable" onclick="openEdit('${g.id}')">
+        <div class="info-label">目前盤口（點擊改台盤 ✎）</div>
+        <div class="info-val" style="color:#60a5fa">${g.marketText}</div>
+      </div>
+      <div class="info-box">
+        <div class="info-label">模型預測分差</div>
+        <div class="info-val">${modelText}</div>
+      </div>
+    </div>
+    <div class="card-foot">
+      <div>
+        <div class="pick-tag" style="color:${g.stars > 0 ? 'var(--green)' : 'var(--muted)'}">
+          ${g.stars > 0 ? `★${g.stars} ${g.pick}` : '0★ 放棄下注'}
+        </div>
+        <div class="pick-sub">優勢 Edge ${g.edge}%</div>
+      </div>
+      ${g.stars > 0
+        ? `<button class="bet-btn ${locked ? 'locked' : ''}" onclick="toggleBet('${g.id}')">
+            ${locked ? '✅ 已鎖定 $' + g.stake.toLocaleString() : '鎖定 $' + g.stake.toLocaleString()}
+           </button>`
+        : `<button class="bet-btn skip" disabled>觀望</button>`
+      }
+    </div>
+  </div>`;
+}
+
+function openEdit(id) {
+  editingId = id;
+  const g = applyOverrides(games.find(x => x.id === id));
+  document.getElementById('editTitle').textContent = `${g.awayName} @ ${g.homeName}[主]`;
+  document.getElementById('editFav').value = g.marketHomeSpread <= 0 ? 'home' : 'away';
+  document.getElementById('editLineInput').value = Math.abs(g.marketHomeSpread);
+  document.getElementById('editWaterInput').value = g.water || 0.95;
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeEdit() { document.getElementById('editModal').classList.remove('open'); }
+
+function saveEdit() {
+  const g = games.find(x => x.id === editingId);
+  const fav = document.getElementById('editFav').value;
+  const raw = document.getElementById('editLineInput').value.trim();
+  const water = parseFloat(document.getElementById('editWaterInput').value) || 0.95;
+  const mag = parseTaiwanSpread(raw);
+  if (mag === null) { alert('請輸入正確盤口，例如 9平、4+25、4-50、5.5'); return; }
+  const eqHome = fav === 'home' ? -mag : mag;
+  const favName = fav === 'home' ? g.homeName : g.awayName;
+  overrides[editingId] = {
+    marketHomeSpread: Math.round(eqHome * 1000) / 1000,
+    marketText: `${favName} ${raw}`,
+    water
+  };
+  localStorage.setItem('btb_overrides', JSON.stringify(overrides));
+  closeEdit();
+  renderBoard();
+}
+
+function toggleBet(id) {
+  const g = applyOverrides(games.find(x => x.id === id));
+  const idx = bets.findIndex(b => b.gameId === id && b.status === 'pending');
+  if (idx >= 0) {
+    bets.splice(idx, 1);
+  } else {
+    bets.unshift({
+      id: 'bet-' + Date.now(),
+      gameId: g.id,
+      date: new Date().toLocaleDateString('zh-TW'),
+      league: g.league,
+      matchup: `${g.awayName} @ ${g.homeName}`,
+      pick: g.pick,
+      stars: g.stars,
+      stake: g.stake,
+      water: g.water || 0.95,
+      status: 'pending',
+      pnl: 0
+    });
+  }
+  localStorage.setItem('btb_bets', JSON.stringify(bets));
+  renderBoard();
+  renderLedger();
+}
+
+function updateBudgetBar() {
+  const today = new Date().toLocaleDateString('zh-TW');
+  const sum = bets.filter(b => b.date === today).reduce((acc, b) => acc + b.stake, 0);
+  document.getElementById('todayStake').textContent = `NT$${sum.toLocaleString()}`;
+  const pct = Math.min(100, (sum / 50000) * 100);
+  const bar = document.getElementById('budgetBar');
+  bar.style.width = pct + '%';
+  bar.className = 'bar-fill' + (sum > 30000 ? ' danger' : sum > 15000 ? ' warn' : '');
+}
+
+function settleBet(betId, mult) {
+  const b = bets.find(x => x.id === betId);
+  if (!b) return;
+  b.status = mult > 0 ? 'win' : mult < 0 ? 'lose' : 'push';
+  b.pnl = mult > 0 ? Math.round(b.stake * b.water * mult) : Math.round(b.stake * mult);
+  localStorage.setItem('btb_bets', JSON.stringify(bets));
+  renderLedger();
+}
+
+function renderLedger() {
+  const settled = bets.filter(b => b.status !== 'pending');
+  const wins = settled.filter(b => b.status === 'win').length;
+  const losses = settled.filter(b => b.status === 'lose').length;
+  const totalRisk = settled.reduce((s, b) => s + b.stake, 0);
+  const totalPnl = settled.reduce((s, b) => s + b.pnl, 0);
+  const wr = (wins + losses) ? (wins / (wins + losses) * 100) : 0;
+  const roi = totalRisk ? (totalPnl / totalRisk * 100) : 0;
+
+  const wrEl = document.getElementById('kpiWinRate');
+  wrEl.textContent = wr.toFixed(1) + '%';
+  wrEl.style.color = wr >= 51.28 ? 'var(--green)' : (wins + losses ? 'var(--red)' : 'var(--text)');
+
+  const pnlEl = document.getElementById('kpiProfit');
+  pnlEl.textContent = (totalPnl >= 0 ? '+' : '') + '$' + totalPnl.toLocaleString();
+  pnlEl.style.color = totalPnl >= 0 ? 'var(--green)' : 'var(--red)';
+
+  document.getElementById('kpiRecord').textContent = `${wins}勝 ${losses}敗`;
+  document.getElementById('kpiRoi').textContent = (roi >= 0 ? '+' : '') + roi.toFixed(1) + '%';
+
+  const list = document.getElementById('ledgerList');
+  if (!bets.length) {
+    list.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">尚無注單，去「今日看板」點選鎖定下注即可開始記錄。</div>`;
+    return;
+  }
+  list.innerHTML = bets.map(b => `
+    <div class="card">
+      <div class="card-top">
+        <span><span class="badge ${b.league.toLowerCase()}">${b.league}</span> ${b.date} · ★${b.stars}</span>
+        <span style="font-weight:800;color:${b.status==='win'?'var(--green)':b.status==='lose'?'var(--red)':'var(--amber)'}">
+          ${b.status==='pending' ? '待結算' : (b.pnl>=0?'+':'') + '$' + b.pnl.toLocaleString()}
+        </span>
+      </div>
+      <div style="font-size:15px;font-weight:800;">${b.matchup}</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:2px;">下注：${b.pick} ｜ 本金 $${b.stake.toLocaleString()}</div>
+      ${b.status === 'pending' ? `
+      <div class="settle-row">
+        <button class="s-btn win" onclick="settleBet('${b.id}', 1)">全贏</button>
+        <button class="s-btn win" onclick="settleBet('${b.id}', 0.5)">贏半</button>
+        <button class="s-btn win" onclick="settleBet('${b.id}', 0.25)">贏25%</button>
+        <button class="s-btn" onclick="settleBet('${b.id}', 0)">走水</button>
+        <button class="s-btn lose" onclick="settleBet('${b.id}', -0.5)">輸半</button>
+        <button class="s-btn lose" onclick="settleBet('${b.id}', -1)">全輸</button>
+      </div>` : ''}
+    </div>
+  `).join('');
+}
+
+function clearSettled() {
+  if (!confirm('確定要清除已結算的歷史注單嗎？')) return;
+  bets = bets.filter(b => b.status === 'pending');
+  localStorage.setItem('btb_bets', JSON.stringify(bets));
+  renderLedger();
+}
+
+function switchTab(tab) {
+  document.getElementById('page-board').classList.toggle('hidden', tab !== 'board');
+  document.getElementById('page-ledger').classList.toggle('hidden', tab !== 'ledger');
+  document.getElementById('nav-board').classList.toggle('active', tab === 'board');
+  document.getElementById('nav-ledger').classList.toggle('active', tab === 'ledger');
+  if (tab === 'ledger') renderLedger();
+}
+
+function setLeague(l, btn) {
+  leagueFilter = l;
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderBoard();
+}
+
+function openSettings() {
+  document.getElementById('skipHalfStar').checked = prefs.skipHalfStar;
+  document.getElementById('settingsModal').classList.add('open');
+}
+function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
+function savePrefs() {
+  prefs.skipHalfStar = document.getElementById('skipHalfStar').checked;
+  localStorage.setItem('btb_prefs', JSON.stringify(prefs));
+  renderBoard();
+}
+function exportBackup() {
+  const blob = new Blob([JSON.stringify({bets, overrides, prefs}, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `btb_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function toggleAuto() {
+  clearInterval(timer);
+  if (document.getElementById('autoRefresh').checked) {
+    timer = setInterval(() => loadData(false), 60000);
+  }
+}
+
+loadData();
+toggleAuto();
+renderLedger();
+</script>
+</body>
+</html>
