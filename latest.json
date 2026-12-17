@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17 14:55 CST",
+  "updated_at": "2026-12-17 22:01 CST",
   "source": "ESPN 自動抓取（GitHub Actions）",
   "games": [
     {
@@ -99,6 +99,30 @@
       "pick": "49人 -10.5"
     },
     {
+      "id": "nfl-401873135",
+      "league": "NFL",
+      "time": "12/21 05:05",
+      "status": "未開賽",
+      "state": "pre",
+      "away": "NYJ",
+      "awayName": "噴射機",
+      "awayScore": 0,
+      "home": "ARI",
+      "homeName": "紅雀",
+      "homeScore": 0,
+      "marketText": "NYJ -5.5",
+      "marketHomeSpread": 5.5,
+      "water": 0.95,
+      "homeInjAdj": -0.0,
+      "awayInjAdj": -0.0,
+      "injSummary": "主力無重大傷停",
+      "modelHomeSpread": 2.8,
+      "edge": 14.0,
+      "stars": 2.5,
+      "stake": 2500,
+      "pick": "紅雀 +5.5"
+    },
+    {
       "id": "nfl-401873138",
       "league": "NFL",
       "time": "12/21 09:20",
@@ -193,30 +217,6 @@
       "stars": 2.0,
       "stake": 2000,
       "pick": "孟加拉虎 -3.5"
-    },
-    {
-      "id": "nfl-401873135",
-      "league": "NFL",
-      "time": "12/21 05:05",
-      "status": "未開賽",
-      "state": "pre",
-      "away": "NYJ",
-      "awayName": "噴射機",
-      "awayScore": 0,
-      "home": "ARI",
-      "homeName": "紅雀",
-      "homeScore": 0,
-      "marketText": "NYJ -4.5",
-      "marketHomeSpread": 4.5,
-      "water": 0.95,
-      "homeInjAdj": -0.0,
-      "awayInjAdj": -0.0,
-      "injSummary": "主力無重大傷停",
-      "modelHomeSpread": 2.8,
-      "edge": 11.0,
-      "stars": 2.0,
-      "stake": 2000,
-      "pick": "紅雀 +4.5"
     },
     {
       "id": "nfl-401873126",
