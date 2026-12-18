@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18 16:39 CST",
+  "updated_at": "2026-12-18 23:38 CST",
   "source": "ESPN 自動抓取（GitHub Actions）",
   "games": [
     {
@@ -14,17 +14,17 @@
       "home": "HOU",
       "homeName": "火箭",
       "homeScore": 0,
-      "marketText": "HOU -3",
-      "marketHomeSpread": -3.0,
+      "marketText": "HOU -3.5",
+      "marketHomeSpread": -3.5,
       "water": 0.95,
       "homeInjAdj": -0.0,
       "awayInjAdj": -0.0,
       "injSummary": "主力無重大傷停",
       "modelHomeSpread": 6.1,
-      "edge": 32.0,
+      "edge": 36.0,
       "stars": 3.0,
       "stake": 3000,
-      "pick": "美洲虎 +3"
+      "pick": "美洲虎 +3.5"
     },
     {
       "id": "nfl-401873128",
