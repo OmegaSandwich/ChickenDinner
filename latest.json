@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26 16:16 CST",
+  "updated_at": "2026-12-26 23:05 CST",
   "source": "ESPN 自動抓取（GitHub Actions）",
   "games": [
     {
@@ -62,17 +62,17 @@
       "home": "IND",
       "homeName": "溜馬",
       "homeScore": 0,
-      "marketText": "CIN -8.5",
-      "marketHomeSpread": 8.5,
+      "marketText": "CIN -9.5",
+      "marketHomeSpread": 9.5,
       "water": 0.95,
       "homeInjAdj": -0.0,
       "awayInjAdj": -0.0,
       "injSummary": "主力無重大傷停",
       "modelHomeSpread": 5.9,
-      "edge": 14.0,
-      "stars": 2.5,
-      "stake": 2500,
-      "pick": "溜馬 +8.5"
+      "edge": 16.0,
+      "stars": 3.0,
+      "stake": 3000,
+      "pick": "溜馬 +9.5"
     },
     {
       "id": "nfl-401873155",
@@ -147,6 +147,30 @@
       "pick": "老鷹 +3"
     },
     {
+      "id": "nfl-401873144",
+      "league": "NFL",
+      "time": "12/28 02:00",
+      "status": "未開賽",
+      "state": "pre",
+      "away": "CAR",
+      "awayName": "黑豹",
+      "awayScore": 0,
+      "home": "PIT",
+      "homeName": "鋼人",
+      "homeScore": 0,
+      "marketText": "CAR -3",
+      "marketHomeSpread": 3.0,
+      "water": 0.95,
+      "homeInjAdj": -0.0,
+      "awayInjAdj": -0.0,
+      "injSummary": "主力無重大傷停",
+      "modelHomeSpread": -1.8,
+      "edge": 10.0,
+      "stars": 1.5,
+      "stake": 1500,
+      "pick": "鋼人 +3"
+    },
+    {
       "id": "nfl-401873149",
       "league": "NFL",
       "time": "12/28 02:00",
@@ -217,30 +241,6 @@
       "stars": 0.5,
       "stake": 500,
       "pick": "灰狼 -7"
-    },
-    {
-      "id": "nfl-401873144",
-      "league": "NFL",
-      "time": "12/28 02:00",
-      "status": "未開賽",
-      "state": "pre",
-      "away": "CAR",
-      "awayName": "黑豹",
-      "awayScore": 0,
-      "home": "PIT",
-      "homeName": "鋼人",
-      "homeScore": 0,
-      "marketText": "CAR -2.5",
-      "marketHomeSpread": 2.5,
-      "water": 0.95,
-      "homeInjAdj": -0.0,
-      "awayInjAdj": -0.0,
-      "injSummary": "主力無重大傷停",
-      "modelHomeSpread": -1.8,
-      "edge": 6.0,
-      "stars": 0.5,
-      "stake": 500,
-      "pick": "鋼人 +2.5"
     },
     {
       "id": "nfl-401873152",
